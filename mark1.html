@@ -1,0 +1,146 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blood Group Finder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: #4ce66e;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(202, 76, 76, 0.1);
+    }
+    h2 {text-align: center; margin-bottom: 20px; color: #1b1a1a;}
+    h3 {margin-top: 20px; color: #ec0909;}
+    label {font-weight: bold; display: block; margin-top: 10px;}
+    input, select {width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #111010; border-radius: 6px;}
+    button {margin-top: 15px; width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px;}
+    button:hover {background: #739466;}
+    .result {margin-top: 20px; background: #27cfc1; padding: 15px; border-radius: 6px; display: none;}
+    .person {border-bottom: 1px solid #141414; padding: 8px 0;}
+    .person:last-child {border-bottom: none;}
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Blood Bank Management</h2>
+
+  <!-- Registration -->
+  <h3>Register Candidate</h3>
+  <form id="regForm">
+    <label>Full Name</label>
+    <input type="text" id="name" required>
+
+    <label>Roll Number</label>
+    <input type="text" id="roll" required>
+
+    <label>Blood Group</label>
+    <select id="blood" required>
+      <option value="">--Select Blood Group--</option>
+      <option value="A+">A+</option>
+      <option value="A-">A-</option>
+      <option value="B+">B+</option>
+      <option value="B-">B-</option>
+      <option value="AB+">AB+</option>
+      <option value="AB-">AB-</option>
+      <option value="O+">O+</option>
+      <option value="O-">O-</option>
+    </select>
+
+    <label>Email</label>
+    <input type="email" id="email" required>
+
+    <label>Phone</label>
+    <input type="tel" id="phone" required>
+
+    <button type="submit">Register</button>
+  </form>
+
+  <!-- Search -->
+  <h3>Find by Blood Group</h3>
+  <label>Enter Blood Group</label>
+  <input type="text" id="searchBlood" placeholder="e.g. O+">
+  <button onclick="findByBloodGroup()">Search</button>
+
+  <!-- Result -->
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+  const form = document.getElementById("regForm");
+
+  // Blood group compatibility
+  const compatibility = {
+    "A+": { canDonate: ["A+", "AB+"], canReceive: ["A+", "A-", "O+", "O-"] },
+    "A-": { canDonate: ["A+", "A-", "AB+", "AB-"], canReceive: ["A-", "O-"] },
+    "B+": { canDonate: ["B+", "AB+"], canReceive: ["B+", "B-", "O+", "O-"] },
+    "B-": { canDonate: ["B+", "B-", "AB+", "AB-"], canReceive: ["B-", "O-"] },
+    "AB+": { canDonate: ["AB+"], canReceive: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+    "AB-": { canDonate: ["AB+", "AB-"], canReceive: ["A-", "B-", "AB-", "O-"] },
+    "O+": { canDonate: ["O+", "A+", "B+", "AB+"], canReceive: ["O+", "O-"] },
+    "O-": { canDonate: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], canReceive: ["O-"] }
+  };
+
+  // Register Candidate
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const candidate = {
+      name: document.getElementById("name").value,
+      roll: document.getElementById("roll").value,
+      blood: document.getElementById("blood").value,
+      email: document.getElementById("email").value,
+      phone: document.getElementById("phone").value
+    };
+
+    let candidates = JSON.parse(localStorage.getItem("candidates")) || [];
+    candidates.push(candidate);
+    localStorage.setItem("candidates", JSON.stringify(candidates));
+
+    alert("✅ Candidate Registered Successfully!");
+    form.reset();
+  });
+
+  // Search by Blood Group
+  function findByBloodGroup() {
+    const blood = document.getElementById("searchBlood").value.trim().toUpperCase();
+    const candidates = JSON.parse(localStorage.getItem("candidates")) || [];
+    const resultDiv = document.getElementById("result");
+
+    const matches = candidates.filter(c => c.blood.toUpperCase() === blood);
+
+    if (matches.length > 0) {
+      resultDiv.style.display = "block";
+      resultDiv.innerHTML = "<h3>Results:</h3>" + matches.map(c => `
+        <div class="person">
+          <p><strong>Name:</strong> ${c.name}</p>
+          <p><strong>Roll No:</strong> ${c.roll}</p>
+          <p><strong>Blood Group:</strong> ${c.blood}</p>
+          <p><strong>Email:</strong> ${c.email}</p>
+          <p><strong>Phone:</strong> ${c.phone}</p>
+          <p><strong>Can Donate To:</strong> ${compatibility[c.blood].canDonate.join(", ")}</p>
+          <p><strong>Can Receive From:</strong> ${compatibility[c.blood].canReceive.join(", ")}</p>
+        </div>
+      `).join("");
+    } else {
+      resultDiv.style.display = "block";
+      resultDiv.innerHTML = "<p style='color:red;'><strong>No candidates found with this Blood Group.</strong></p>";
+    }
+  }
+</script>
+
+</body>
+</html>
+
+
